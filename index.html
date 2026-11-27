@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AUDIT · Sistema de Gestão de Auditorias Técnicas</title>
+<meta name="description" content="Auditoria técnica das ordens de serviço — DTEL">
+<meta name="theme-color" content="#1C1C1D">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icones/favicon.png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AUDIT">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#1C1C1D;--fg:#EDEDEE;--muted:#B4B5B9;--verde:#7BA93B;--verde2:#006734;--amarelo:#FEBF11;color-scheme:dark}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:"Heebo",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+  #app{position:fixed;inset:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px) 0;width:100%;height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));border:0;background:var(--bg);opacity:0;transition:opacity .35s}
+  #app.ok{opacity:1}
+  .abertura{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;background:var(--bg);transition:opacity .4s;z-index:2}
+  .abertura.sai{opacity:0;pointer-events:none}
+  .abertura .selo{width:96px;height:auto;filter:drop-shadow(0 8px 24px rgba(0,0,0,.5));animation:pulsa 2.2s ease-in-out infinite}
+  .abertura .dtel{height:34px;width:auto;opacity:.95}
+  .nome{font-weight:800;font-size:34px;letter-spacing:.08em;background:linear-gradient(90deg,var(--amarelo),var(--verde) 60%,var(--verde2));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1}
+  .sub{color:var(--muted);font-size:14.5px;margin-top:-6px}
+  .carrega{width:180px;height:4px;border-radius:99px;background:#38383B;overflow:hidden;margin-top:6px}
+  .carrega i{display:block;width:40%;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--verde),var(--amarelo));animation:corre 1.2s ease-in-out infinite}
+  .msg{max-width:440px;font-size:14.5px;line-height:1.55;color:var(--muted)}
+  .msg b{color:var(--fg)}
+  .btn{display:inline-block;margin-top:6px;padding:11px 22px;border-radius:99px;border:0;font:inherit;font-weight:600;font-size:15px;color:#fff;background:linear-gradient(90deg,var(--verde2),var(--verde));text-decoration:none;cursor:pointer}
+  .oculto{display:none!important}
+  @keyframes pulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  @keyframes corre{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+  @media (prefers-reduced-motion:reduce){.abertura .selo,.carrega i{animation:none}}
+</style>
+</head>
+<body>
+  <div class="abertura" id="abertura" role="status" aria-live="polite">
+    <img class="selo" src="icones/selo.png" alt="Selo Qualidade DTEL">
+    <div class="nome">AUDIT</div>
+    <div class="sub">Sistema de Gestão de Auditorias Técnicas</div>
+    <div class="carrega" id="carrega" aria-hidden="true"><i></i></div>
+    <div class="msg oculto" id="msg"></div>
+    <a class="btn oculto" id="abrir" href="#" target="_blank" rel="noopener">Abrir no navegador</a>
+    <img class="dtel" src="icones/dtel.png" alt="DTEL">
+  </div>
+  <iframe id="app" title="AUDIT" allow="clipboard-write; clipboard-read; fullscreen"></iframe>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  var base = String(window.AUDIT_URL || '').trim();
+  var abertura = document.getElementById('abertura'), msg = document.getElementById('msg'),
+      carrega = document.getElementById('carrega'), abrir = document.getElementById('abrir'), app = document.getElementById('app');
+
+  function aviso(html, link) {
+    carrega.classList.add('oculto'); msg.innerHTML = html; msg.classList.remove('oculto');
+    if (link) { abrir.href = link; abrir.classList.remove('oculto'); }
+  }
+  // links de gestor (?g=CHAVE) e outros parâmetros seguem para o AUDIT
+  var destino = base + (location.search || '');
+
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(base)) {
+    aviso('<b>Falta configurar o endereço do AUDIT.</b><br>Abra o arquivo <b>config.js</b> e cole o “URL do app da Web” do Apps Script (termina em <b>/exec</b>).');
+    return;
+  }
+  if (!navigator.onLine) {
+    aviso('<b>Sem conexão com a internet.</b><br>O AUDIT precisa de internet para consultar e gravar as auditorias. Conecte-se e abra de novo.');
+    window.addEventListener('online', function () { location.reload(); });
+    return;
+  }
+
+  var carregou = false;
+  app.addEventListener('load', function () {
+    carregou = true;
+    app.classList.add('ok');
+    setTimeout(function () { abertura.classList.add('sai'); }, 250);
+  });
+  app.src = destino;
+
+  // se demorar demais (bloqueio de cookies, rede lenta), oferece abrir direto
+  setTimeout(function () {
+    if (!carregou) aviso('O AUDIT está demorando para abrir. Se continuar assim, abra direto no navegador:', destino);
+  }, 20000);
+
+  // registra o service worker (permite instalar o app)
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+})();
+</script>
+</body>
+</html>

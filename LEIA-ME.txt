@@ -1,0 +1,11 @@
+AUDIT — app instalável (PWA)
+
+Arquivos:
+- index.html ............ tela de abertura + carrega o AUDIT
+- config.js ............. ÚNICO arquivo a editar: cole o URL do app (termina em /exec)
+- manifest.webmanifest .. nome, ícone e cores do app instalado
+- sw.js ................. permite instalar o app e abrir sem internet a tela de aviso
+- icones/ ............... ícones do app (selo Qualidade DTEL)
+
+Links de gestor: troque o começo do link do gestor pelo endereço do app.
+Ex.: https://SEU-ENDERECO/?g=CHAVE_DO_GESTOR
