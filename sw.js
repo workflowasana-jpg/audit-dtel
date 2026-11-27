@@ -1,6 +1,6 @@
 /* Service worker do AUDIT: guarda só a "casca" (ícones e tela de abertura).
    O sistema em si sempre vem atualizado do Google Apps Script. */
-const VERSAO = 'audit-casca-v1';
+const VERSAO = 'audit-casca-v2';
 const ARQUIVOS = ['./', './index.html', './config.js', './manifest.webmanifest',
   './icones/icone-192.png', './icones/icone-512.png', './icones/selo.png', './icones/dtel.png', './icones/favicon.png'];
 
